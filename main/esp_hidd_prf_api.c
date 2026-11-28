@@ -37,7 +37,7 @@ esp_err_t esp_hidd_register_callbacks(esp_hidd_event_cb_t callbacks)
         return hidd_status;
     }
 
-    if ((hidd_status = esp_ble_gatts_app_register(BATTRAY_APP_ID)) != ESP_OK) {
+    if ((hidd_status = esp_ble_gatts_app_register(BATTERY_APP_ID)) != ESP_OK) {
         return hidd_status;
     }
 
@@ -146,5 +146,12 @@ void esp_hidd_send_mouse_value(uint16_t conn_id, uint8_t mouse_button, int8_t mi
 
     hid_dev_send_report(hidd_le_env.gatt_if, conn_id,
                         HID_RPT_ID_MOUSE_IN, HID_REPORT_TYPE_INPUT, HID_MOUSE_IN_RPT_LEN, buffer);
+    return;
+}
+
+void esp_hidd_send_battery_value(uint16_t conn_id, uint8_t *battery_lvl)
+{
+    hid_dev_send_report(hidd_le_env.gatt_if, conn_id,
+                        HID_RPT_ID_BAT_IN, HID_REPORT_TYPE_INPUT, 1, battery_lvl);
     return;
 }

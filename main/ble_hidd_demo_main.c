@@ -47,16 +47,17 @@
  */
 
 #define HID_DEMO_TAG "HID_DEMO"
+#define CHAR_DECLARATION_SIZE   (sizeof(uint8_t))
+#define HIDD_DEVICE_NAME            "HID"
 
 
 static uint16_t hid_conn_id = 0;
 static bool sec_conn = false;
 static bool send_volum_up = false;
-#define CHAR_DECLARATION_SIZE   (sizeof(uint8_t))
+static uint8_t battery_level = 10;
 
 static void hidd_event_callback(esp_hidd_cb_event_t event, esp_hidd_cb_param_t *param);
 
-#define HIDD_DEVICE_NAME            "HID"
 static uint8_t hidd_service_uuid128[] = {
     /* LSB <--------------------------------------------------------------------------------> MSB */
     //first uuid, 16bit, [12],[13] is the value
@@ -179,6 +180,11 @@ void hid_demo_task(void *pvParameters)
             //uint8_t key_vaule = {HID_KEY_A};
             //esp_hidd_send_keyboard_value(hid_conn_id, 0, &key_vaule, 1);
             esp_hidd_send_consumer_value(hid_conn_id, HID_CONSUMER_VOLUME_UP, true);
+            esp_hidd_send_battery_value(hid_conn_id, &battery_level);
+            battery_level += 10;
+            if (battery_level > 100) {
+                battery_level = 0;
+            }
             vTaskDelay(3000 / portTICK_PERIOD_MS);
             if (send_volum_up) {
                 send_volum_up = false;

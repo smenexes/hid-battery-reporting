@@ -40,12 +40,13 @@
 #define HID_RPT_ID_KEY_IN        2   // Keyboard input report ID
 #define HID_RPT_ID_CC_IN         3   //Consumer Control input report ID
 #define HID_RPT_ID_VENDOR_OUT    4   // Vendor output report ID
+#define HID_RPT_ID_BAT_IN        5   // Battery input report ID
 #define HID_RPT_ID_LED_OUT       2  // LED output report ID
 #define HID_RPT_ID_FEATURE       0  // Feature report ID
 
 #define HIDD_APP_ID			0x1812//ATT_SVC_HID
 
-#define BATTRAY_APP_ID       0x180f
+#define BATTERY_APP_ID       0x180f
 
 
 #define ATT_SVC_HID          0x1812
@@ -95,6 +96,18 @@
 #define HID_REPORT_TYPE_OUTPUT      2
 #define HID_REPORT_TYPE_FEATURE     3
 
+/// Battery Service Attributes Indexes
+enum
+{
+    BAS_IDX_SVC,
+
+    BAS_IDX_BATT_LVL_CHAR,
+    BAS_IDX_BATT_LVL_VAL,
+    BAS_IDX_BATT_LVL_NTF_CFG,
+    BAS_IDX_BATT_LVL_PRES_FMT,
+
+    BAS_IDX_NB,
+};
 
 /// HID Service Attributes Indexes
 enum {
@@ -247,11 +260,11 @@ typedef struct {
 typedef struct {
     bool                        in_use;
     bool                        congest;
-    uint16_t                  conn_id;
+    uint16_t                    conn_id;
     bool                        connected;
-    esp_bd_addr_t         remote_bda;
-    uint32_t                  trans_id;
-    uint8_t                    cur_srvc_id;
+    esp_bd_addr_t               remote_bda;
+    uint32_t                    trans_id;
+    uint8_t                     cur_srvc_id;
 
 } hidd_clcb_t;
 
@@ -270,6 +283,8 @@ typedef struct {
     uint8_t app_id;
     /// Notified handle
     uint16_t ntf_handle;
+    ///Attribute handle Table
+    uint16_t bas_att_tbl[BAS_IDX_NB];
     ///Attribute handle Table
     uint16_t att_tbl[HIDD_LE_IDX_NB];
     /// Supported Features

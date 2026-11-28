@@ -177,19 +177,6 @@ static const uint8_t hidReportMap[] = {
 
 };
 
-/// Battery Service Attributes Indexes
-enum
-{
-    BAS_IDX_SVC,
-
-    BAS_IDX_BATT_LVL_CHAR,
-    BAS_IDX_BATT_LVL_VAL,
-    BAS_IDX_BATT_LVL_NTF_CFG,
-    BAS_IDX_BATT_LVL_PRES_FMT,
-
-    BAS_IDX_NB,
-};
-
 #define HI_UINT16(a) (((a) >> 8) & 0xFF)
 #define LO_UINT16(a) ((a) & 0xFF)
 #define PROFILE_NUM            1
@@ -249,6 +236,11 @@ static uint8_t hidReportRefFeature[HID_REPORT_REF_LEN] =
 static uint8_t hidReportRefCCIn[HID_REPORT_REF_LEN] =
              { HID_RPT_ID_CC_IN, HID_REPORT_TYPE_INPUT };
 
+// HID Report Reference characteristic descriptor, battery input
+static uint8_t hidReportRefBatteryIn[HID_REPORT_REF_LEN] =
+             { HID_RPT_ID_BAT_IN, HID_REPORT_TYPE_INPUT };
+
+
 
 /*
  *  Heart Rate PROFILE ATTRIBUTES
@@ -292,7 +284,7 @@ static const uint16_t bat_lev_uuid = ESP_GATT_UUID_BATTERY_LEVEL;
 static const uint8_t   bat_lev_ccc[2] ={ 0x00, 0x00};
 static const uint16_t char_format_uuid = ESP_GATT_UUID_CHAR_PRESENT_FORMAT;
 
-static uint8_t battary_lev = 50;
+static uint8_t battery_lev = 50;
 /// Full HRS Database Description - Used to add attributes into the database
 static const esp_gatts_attr_db_t bas_att_db[BAS_IDX_NB] =
 {
@@ -306,7 +298,7 @@ static const esp_gatts_attr_db_t bas_att_db[BAS_IDX_NB] =
 
     // Battery level Characteristic Value
     [BAS_IDX_BATT_LVL_VAL]             	= {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&bat_lev_uuid, ESP_GATT_PERM_READ,
-                                                                sizeof(uint8_t),sizeof(uint8_t), &battary_lev}},
+                                                                sizeof(uint8_t),sizeof(uint8_t), &battery_lev}},
 
     // Battery level Characteristic - Client Characteristic Configuration Descriptor
     [BAS_IDX_BATT_LVL_NTF_CFG]     	=  {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&character_client_config_uuid, ESP_GATT_PERM_READ|ESP_GATT_PERM_WRITE,
@@ -549,7 +541,7 @@ void esp_hidd_prf_cb_hdl(esp_gatts_cb_event_t event, esp_gatt_if_t gatts_if,
                     hidd_le_create_service(hidd_le_env.gatt_if);
                 }
             }
-            if(param->reg.app_id == BATTRAY_APP_ID) {
+            if(param->reg.app_id == BATTERY_APP_ID) {
                 hidd_le_env.bat_gatt_if = gatts_if;
                 hidd_param.init_finish.gatts_if = gatts_if;
                  if(hidd_le_env.hidd_cb != NULL) {
@@ -618,6 +610,8 @@ void esp_hidd_prf_cb_hdl(esp_gatts_cb_event_t event, esp_gatt_if_t gatts_if,
                 incl_svc.end_hdl = incl_svc.start_hdl + BAS_IDX_NB - 1;
                 ESP_LOGI(HID_LE_PRF_TAG, "%s(), start added the hid service to the stack database. incl_handle = %d",
                            __func__, incl_svc.start_hdl);
+                memcpy(hidd_le_env.hidd_inst.bas_att_tbl, param->add_attr_tab.handles,
+                       BAS_IDX_NB * sizeof(uint16_t));
                 esp_ble_gatts_start_service(param->add_attr_tab.handles[BAS_IDX_SVC]);
                 esp_ble_gatts_create_attr_tab(hidd_le_gatt_db, gatts_if, HIDD_LE_IDX_NB, 0);
             } else if (param->add_attr_tab.num_handle == HIDD_LE_IDX_NB) {
@@ -813,6 +807,13 @@ static void hid_add_id_tbl(void)
       hid_rpt_map[7].handle = hidd_le_env.hidd_inst.att_tbl[HIDD_LE_IDX_REPORT_VAL];
       hid_rpt_map[7].cccdHandle = 0;
       hid_rpt_map[7].mode = HID_PROTOCOL_MODE_REPORT;
+
+     // Battery level report
+      hid_rpt_map[8].id = hidReportRefBatteryIn[0];
+      hid_rpt_map[8].type = hidReportRefBatteryIn[1];
+      hid_rpt_map[8].handle = hidd_le_env.hidd_inst.bas_att_tbl[BAS_IDX_BATT_LVL_VAL];
+      hid_rpt_map[8].cccdHandle = hidd_le_env.hidd_inst.bas_att_tbl[BAS_IDX_BATT_LVL_VAL];
+      hid_rpt_map[8].mode = HID_PROTOCOL_MODE_REPORT;
 
 
   // Setup report ID map
